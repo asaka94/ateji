@@ -38,5 +38,13 @@ GitHub の Settings → Pages → Source を **GitHub Actions** にすると、`
 
 英語・フランス語などつづりから読みが決まらない言語と、母音を書かないアラビア文字・ヘブライ文字では、辞書に無い名前の読みは推定です。当て字は正式な名前ではありません。
 
-毛筆は[衡山毛筆フォント](https://opentype.jp/kouzanmouhitufont.htm)(揮毫・制作: 青柳衡山、配布: 武蔵システム)を、使う漢字ごとに `fonts/` へ分けたものです。配布元の説明では無料・商用利用可・無保証です。このフォントは本リポジトリの作者の著作物ではありません。
-ほかの書体は Google Fonts から読み込みます(Shippori Mincho B1、Dela Gothic One、Zen Kaku Gothic New)。いずれも SIL Open Font License 1.1 です。
+画面で8書体から選べます。毛筆の3書体は、使う漢字ごとに `fonts/` へ分けて置いています。いずれも本リポジトリの作者の著作物ではありません。
+
+| 画面の名前 | 書体 | 条件 |
+|---|---|---|
+| 楷書 | [全字庫正楷體 TW-Kai](https://www.cns11643.gov.tw/)(台湾・數位發展部) | SIL OFL 1.1(`fonts/Kaisho-OFL.txt`) |
+| 行書 | [衡山毛筆フォント行書](https://opentype.jp/kouzangyousho.htm)(青柳衡山) | 配布元の説明では無料・商用利用可・無保証。サイトへの組み込みについての明記は無い |
+| 隷書 | [青柳隷書しも](https://opentype.jp/aoyagireisho.htm)(揮毫 青柳衡山、制作 SIMO) | 無料・商用利用可。無料での再配布可(有料の配布は不可、`fonts/Reisho-*` の説明書を添える) |
+| 太筆、ペン字、古風、明朝、極太 | Yuji Boku、LXGW WenKai TC、Zen Antique、Shippori Mincho B1、Dela Gothic One | SIL OFL 1.1。Google Fonts から読み込む |
+
+画面の文字は Zen Kaku Gothic New(SIL OFL 1.1、Google Fonts)です。
