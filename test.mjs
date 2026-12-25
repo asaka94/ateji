@@ -1,6 +1,6 @@
 // node ateji/test.mjs
 import { readFileSync } from 'node:fs'; import { runInThisContext } from 'node:vm';
-for (const f of ['kanji.js', 'engine.js']) runInThisContext(readFileSync(new URL(f, import.meta.url), 'utf8'), f);
+for (const f of ['kanji.js', 'engine.js', 'seal.js']) runInThisContext(readFileSync(new URL(f, import.meta.url), 'utf8'), f);
 const { READ, MEAN } = KANJI, A = Ateji; let bad = 0;
 const no = m => { bad++; console.log('NG', m); };
 for (const [r, ks] of Object.entries(READ)) for (const k of ks) if (!MEAN[k]) no(`意味なし ${r}:${k}`);
@@ -25,4 +25,20 @@ if (A.sound('maikeru shinji').join() !== 'まいける,しんじ') no('ローマ
 const m = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわんがぎぐげござじずぜぞだでどばびぶべぼぱぴぷぺぽ'.split('').concat('きゃ みゅ りょ ぴゃ ゔぇ てぃ ふぁ しぇ つぁ でゅ ゔゅ うぉ ー っ'.split(' '));
 let s = 7; const rnd = n => (s = (s * 1103515245 + 12345) & 0x7fffffff) % n;
 for (let i = 0; i < 2000; i++) { const w = m[rnd(60)] + Array.from({ length: rnd(7) }, () => m[rnd(m.length)]).join(''); if (!A.compose(w).length) no('空 ' + w); }
+// 印影: 枠が重ならず外形に収まること、輪郭化で寸法と面積が保たれること
+for (let n = 1; n <= Seal.MAX; n++) for (const round of [true, false]) for (const white of [true, false]) {
+  const c = Seal.cells(n, { round, white }); if (c.length !== n) no(`枠数 ${n}`);
+  c.forEach(([x, y, w, h], i) => {
+    for (const [u, v] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) if (round ? Math.hypot(u - .5, v - .5) > .4781 : Math.min(u, v, 1 - u, 1 - v) < .05) no(`はみ出し ${n} ${round} ${white}`);
+    c.slice(i + 1).forEach(([a, b, e, f]) => { if (x < a + e - 1e-9 && a < x + w - 1e-9 && y < b + f - 1e-9 && b < y + h - 1e-9) no(`重なり ${n}`); });
+  });
+}
+{
+  const N = 400, a = new Uint8Array(N * N); // 半径 180・穴 120 の輪
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const d = Math.hypot(x + .5 - 200, y + .5 - 200); a[y * N + x] = 255 * Math.max(0, Math.min(1, 180.5 - d)) * Math.max(0, Math.min(1, d - 119.5)); }
+  const l = Seal.trace(a, N, N).map(p => Seal.simplify(p, .1)), s = l.reduce((t, p) => t + Seal.area(p), 0), want = Math.PI * (180 ** 2 - 120 ** 2);
+  if (l.length !== 2 || Math.abs(Math.abs(s) / want - 1) > .01) no(`輪郭 ${l.length} ${s} ${want}`);
+  if (!Seal.svg(a, N, { mm: 18 }).includes('width="18mm" height="18mm" viewBox="0 0 18 18"')) no('寸法');
+  if (Seal.thin(a, N, 18, .2).line > .01 || Seal.thin(a, N, 18, 3).line < .9) no('細線の判定');
+}
 console.log(bad ? `失敗 ${bad}` : '全て合格'); process.exit(bad ? 1 : 0);

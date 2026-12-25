@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ateji name maker</title>
-<meta name="claude:search" content="A name-to-kanji converter. Type a name in any of many alphabets and see it written in Japanese kanji chosen for their sound (ateji), shown on a shrine-style name slip. Swap each character by meaning, change the lettering, copy or save the picture. Vermilion, white and black.">
+<meta name="claude:search" content="A name-to-kanji converter. Type a name in any of many alphabets and see it written in Japanese kanji chosen for their sound (ateji), shown on a shrine-style name slip. Swap each character by meaning, change the lettering, copy or save the picture, or turn it into a round or square name seal (hanko) design. Vermilion, white and black.">
 <meta name="description" content="Write your name in your own language and get it in Japanese kanji, chosen by sound and meaning.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
@@ -68,10 +68,18 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bot
 .alt{display:flex;flex-wrap:wrap;gap:6px}
 .alt button{padding:4px 10px;display:grid;justify-items:center;line-height:1.25;font-size:13px;max-width:150px}
 .alt button i{font:400 28px/1.1 var(--k),"Noto Serif CJK JP",serif}
+.seal{background:var(--soft)}
+.seal .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(24px,6vw,80px);align-items:center}
+.seal fieldset,#seal-which{margin-top:16px}.seal select{width:100%;background:var(--bg);border:2px solid var(--ink);padding:0 12px}
+.seal .seg button{background:var(--bg)}.seal .seg button[aria-pressed=true]{background:var(--ink)}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:14px;font-weight:400;cursor:pointer}.tick input{width:22px;height:22px;min-height:0;accent-color:var(--link)}
+.paper{background:#fff;color:#17110f;width:100%;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;padding:28px;text-align:center}
+#seal-view{width:min(100%,280px);aspect-ratio:1}#seal-view canvas{width:100%;display:block}#seal-real{display:grid;place-items:center;min-height:24mm;min-width:24mm}
+.seal figure p{margin:0;min-height:3.2em}.seal small{font-size:14px}.seal button:disabled{opacity:.5;cursor:default}
 .about{background:var(--red);color:#fff}
 .about .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(24px,6vw,80px)}
 footer{background:#17110f;color:#fff;padding-block:22px;font-size:14px}
-@media(max-width:680px){.hero{grid-template-columns:minmax(0,1fr);padding-bottom:44px}#slip{width:min(76%,290px)}.row{grid-template-columns:76px minmax(0,1fr)}.row>b{font-size:64px}.alt{grid-column:1/-1}.about .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.hero{grid-template-columns:minmax(0,1fr);padding-bottom:44px}#slip{width:min(76%,290px)}.row{grid-template-columns:76px minmax(0,1fr)}.row>b{font-size:64px}.alt{grid-column:1/-1}.about .in,.seal .in{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -109,6 +117,22 @@ footer{background:#17110f;color:#fff;padding-block:22px;font-size:14px}
     </div>
     <div id="rows"></div>
   </div></section>
+  <section class="seal"><div class="in">
+    <div>
+      <h2 data-s="h"></h2><p data-s="p"></p>
+      <div id="seal-which"><label for="seal-word" data-s="which"></label><select id="seal-word"></select></div>
+      <fieldset><legend data-s="shape"></legend><div class="seg" id="seal-shape"></div></fieldset>
+      <fieldset><legend data-s="style"></legend><div class="seg" id="seal-style"></div></fieldset>
+      <fieldset><legend data-s="size"></legend><div class="seg" id="seal-size"></div></fieldset>
+      <label class="tick"><input type="checkbox" id="seal-mirror"><span data-s="mirror"></span></label>
+    </div>
+    <figure>
+      <div class="paper"><div id="seal-view"></div><div><div id="seal-real"></div><small data-s="real"></small></div></div>
+      <p id="seal-msg" aria-live="polite"></p>
+      <div class="act"><button class="main" id="seal-svg" type="button" data-s="svg"></button><button id="seal-png" type="button" data-s="png"></button></div>
+      <small data-s="note"></small>
+    </figure>
+  </div></section>
   <section class="about"><div class="in">
     <div><h2 data-t="a1"></h2><p data-t="a2"></p></div>
     <div><h2 data-t="b1"></h2><p data-t="b2"></p></div>
@@ -117,6 +141,8 @@ footer{background:#17110f;color:#fff;padding-block:22px;font-size:14px}
 <footer><div class="in" data-t="foot"></div></footer>
 <script src="kanji.js"></script>
 <script src="engine.js"></script>
+<script src="seal.js"></script>
+<script src="seal-ui.js"></script>
 <script>
 {
 const $ = i => document.getElementById(i), A = Ateji;
@@ -144,8 +170,8 @@ const LANGS = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de'
 const TRY = ['김민준', 'Наташа', 'محمد', 'प्रिया', 'Chloé', 'Νίκος', 'สมชาย', 'Alejandro'];
 const MOOD = ['', 'n', 's', 'g', 'w'], FONT = ['"Yuji Boku"', '"Shippori Mincho B1"', '"Dela Gothic One"'];
 const nav = (navigator.language || 'en').slice(0, 2), home = nav === 'ms' ? 'id' : LANGS.some(l => l[0] === nav) ? nav : 'en';
-let st = { ui: nav === 'ja' ? 'ja' : 'en', name: 'Olivia', lang: 'auto', sound: null, mood: '', font: 0, n: 0, words: null };
-let t, info = [];
+let st = { ui: nav === 'ja' ? 'ja' : 'en', name: 'Olivia', lang: 'auto', sound: null, mood: '', font: 0, n: 0, words: null, seal: { round: true, white: false, mm: 18, mirror: false, word: -1 } };
+let t, info = [], seal = null;
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 // 入力から組み直す。words を残せば手で選んだ字を保つ
@@ -179,6 +205,7 @@ function draw() {
     const o = A.optionsFor(s.read), m = A.mean(s.kanji);
     return `<div class="row"><b lang="ja">${esc(s.kanji)}</b><div><strong>${m ? m[0] : ''}</strong>${s.read ? `<span lang="ja">${A.kata(s.read)}</span>` : ''}</div><div class="alt">${o.length > 1 ? o.map(k => `<button type="button" data-w="${i}" data-s="${j}" data-k="${k}" aria-pressed="${k === s.kanji}"><i lang="ja">${k}</i>${A.mean(k)[0]}</button>`).join('') : ''}</div></div>`;
   }).join('')}</div>`).join('');
+  seal?.({ words: st.words.map(w => w.segs.map(s => s.kanji).join('')), font: FONT[st.font], ui: st.ui });
 }
 function fit() {
   const b = $('kanji'), n = Math.max(1, ...st.words.map(w => w.segs.length));
@@ -220,14 +247,15 @@ async function picture() {
 }
 // 公開先が Claude の artifact なら専用の保存機能、普通のサイトなら <a download>
 let dl = null; const hosted = !!window.claude?.use;
-if (hosted) { $('save').hidden = true; claude.use('downloads').then(d => { dl = d; $('save').hidden = !d; }, () => {}); }
-$('save').addEventListener('click', async () => {
-  const data = await picture(), filename = 'kanji-name.png';
-  if (hosted) { try { await dl.save({ filename, data }); } catch {} return; }
+const hide = v => { for (const i of ['save', 'seal-svg', 'seal-png']) $(i).hidden = v; };
+if (hosted) { hide(true); claude.use('downloads').then(d => { dl = d; hide(!d); }, () => {}); }
+async function saveFile({ filename, data }) {
+  if (hosted) return dl.save({ filename, data });
   const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-});
+}
+$('save').addEventListener('click', async () => { try { await saveFile({ filename: 'kanji-name.png', data: await picture() }); } catch {} });
 const ro = new ResizeObserver(fit); ro.observe($('slip'));
-const start = d => { if (d?.words) { Object.assign(st, d); info = A.read(st.name, st.lang, home); draw(); } else go(); };
+const start = d => { if (d?.words) Object.assign(st, d); seal ??= initSeal(st.seal, saveFile); if (d?.words) { info = A.read(st.name, st.lang, home); draw(); } else go(); };
 const hot = window.claude?.hot; hot?.snapshot?.(() => st);
 start(hot?.data); hot?.ready?.(d => { if (d?.words) start(d); });
 }

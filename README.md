@@ -12,6 +12,8 @@ Everything runs in the browser: no server, no API key, no build tools.
 | `index.html` | 画面(英語・日本語) |
 | `engine.js` | 名前 → 読み(カタカナ)→ 漢字 |
 | `kanji.js` | 漢字の表(読み、英語の意味、雰囲気) |
+| `seal.js` | 印影の配置、輪郭化(SVG)、細線の検査 |
+| `seal-ui.js` | 印影の欄(描画と保存) |
 | `test.mjs` | 試験。`node test.mjs` で実行 |
 | `build.sh` | 公開するファイルを `_site/` にまとめる |
 
@@ -22,6 +24,11 @@ Everything runs in the browser: no server, no API key, no build tools.
 - 名前の読みを足す: `engine.js` の `DICT`(共通)か `LDICT`(言語別)に `つづり=ヨミ` を書く
 - 漢字を足す: `kanji.js` の `READ` に読み、`MEAN` に意味を書く(片方だけだと試験で落ちる)
 
+## 印影(試作)
+
+名前を丸・角、朱文・白文、12〜24mm の印影にして、実寸の SVG(黒)と PNG(赤・背景透明)で保存します。
+0.2mm より細い線やすき間が多いと注意を出しますが、この値は仮の目安です。実際の下限は彫刻する店や機械に合わせて `seal-ui.js` で変えてください。
+
 ## 公開
 
 GitHub の Settings → Pages → Source を **GitHub Actions** にすると、`main` への push のたびに、試験に通ったものが公開されます。
@@ -30,4 +37,4 @@ GitHub の Settings → Pages → Source を **GitHub Actions** にすると、`
 
 英語・フランス語などつづりから読みが決まらない言語と、母音を書かないアラビア文字・ヘブライ文字では、辞書に無い名前の読みは推定です。当て字は正式な名前ではありません。
 
-書体は Google Fonts から読み込みます(Yuji Boku、Shippori Mincho B1、Dela Gothic One、Zen Kaku Gothic New)。
+書体は Google Fonts から読み込みます(Yuji Boku、Shippori Mincho B1、Dela Gothic One、Zen Kaku Gothic New)。印影に使う3書体は SIL Open Font License 1.1 です。
