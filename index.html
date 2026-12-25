@@ -45,13 +45,13 @@ label{display:block;font-weight:700;margin-bottom:4px}
 .try button:hover{background:#ffe9e5}
 figure{margin:0;display:grid;justify-items:center;gap:32px}
 #slip{position:relative;background:#fff;color:#17110f;width:min(100%,330px);aspect-ratio:5/9;padding:14px;box-shadow:12px 14px 0 var(--deep)}
-#slip>div{border:7px solid #17110f;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:8px 6px 10px}
-#kanji{writing-mode:vertical-rl;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.04;font-family:var(--k),"Noto Serif CJK JP",serif}
+#slip>div{border:7px solid #17110f;height:100%;display:flex;flex-direction:column;justify-content:center;padding:14px 8px}
+#kanji{flex:none;writing-mode:vertical-rl;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.04;font-family:var(--k),"Noto Serif CJK JP",serif}
 #kanji span{white-space:nowrap;letter-spacing:var(--t);translate:0 calc(var(--t)/2)}
 #slip.wide{width:min(100% - 12px,440px);aspect-ratio:5/3}
 #slip.wide #kanji{writing-mode:horizontal-tb}#slip.wide #kanji span{translate:calc(var(--t)/2) 0}
-#slip.plain>div{border-color:transparent}#slip.plain #yomi{border-top-color:transparent}
-#yomi{text-align:center;overflow-wrap:anywhere;font-weight:700;font-size:15px;line-height:1.3;border-top:2px solid #17110f;padding-top:8px}
+#slip.plain>div{border-color:transparent}
+#yomi{text-align:center;overflow-wrap:anywhere;font-weight:700;font-size:15px;line-height:1.3;padding-top:4px}
 .act{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .act button{background:#17110f;color:#fff;border:0;padding:0 16px;font-weight:700}
 .act button:hover{background:#3a2a26}
@@ -224,11 +224,16 @@ function draw() {
   }).join('')}</div>`).join('');
   seal?.({ words: st.words.map(w => w.segs.map(s => s.kanji).join('')), font: FONT[st.font], ui: st.ui });
 }
-// 字の大きさ。along は字の並ぶ向きの長さ、across は列(行)の並ぶ向きの長さ
-const size = (along, across) => { const n = Math.max(1, ...st.words.map(w => w.segs.length)), k = TIGHT[st.font]; return Math.min(along / (n * 1.06 * k + 1 - k), across / (Math.max(1, st.words.length) * 1.1)); };
+// 字の大きさと、漢字の並びの高さ。w × h は漢字に使える広さ
+function measure(w, h) {
+  const n = Math.max(1, ...st.words.map(v => v.segs.length)), k = TIGHT[st.font], long = n * 1.06 * k + 1 - k, broad = Math.max(1, st.words.length) * 1.1;
+  const q = st.wide ? Math.min(w / long, h / broad) : Math.min(h / long, w / broad);
+  return { q, high: q * (st.wide ? broad : long) };
+}
 function fit() {
-  const b = $('kanji'), [along, across] = st.wide ? [b.clientWidth, b.clientHeight] : [b.clientHeight, b.clientWidth];
-  b.style.fontSize = size(along, across) + 'px';
+  const b = $('kanji'), box = b.parentElement, s = getComputedStyle(box), y = $('yomi').hidden ? 0 : $('yomi').offsetHeight;
+  const { q, high } = measure(box.clientWidth - parseFloat(s.paddingLeft) * 2, box.clientHeight - parseFloat(s.paddingTop) * 2 - y);
+  b.style.fontSize = q + 'px'; b.style.height = high + 'px';
 }
 const go = () => { build(); draw(); };
 
@@ -260,12 +265,13 @@ async function picture() {
   g.fillStyle = '#c9241a'; g.fillRect(0, 0, W, H); g.fillStyle = '#8f140d'; g.fillRect(0, 46, W, 26); g.fillRect(x0 + 27, y0 + 28, w, h);
   g.fillStyle = ink; g.fillRect(0, 0, W, 46); g.fillStyle = '#fff'; g.fillRect(x0, y0, w, h);
   g.strokeStyle = g.fillStyle = ink;
-  if (!st.frame) { g.lineWidth = 15; g.strokeRect(x0 + 34, y0 + 34, w - 68, h - 68); if (y) { g.lineWidth = 4; g.beginPath(); g.moveTo(x0 + 56, y0 + h - 135); g.lineTo(x0 + w - 56, y0 + h - 135); g.stroke(); } }
+  if (!st.frame) { g.lineWidth = 15; g.strokeRect(x0 + 34, y0 + 34, w - 68, h - 68); }
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  const top = y0 + 60, room = h - 60 - (y ? 150 : 60), mid = top + room / 2, q = wide ? size(w - 110, room) : size(room, w - 110), step = q * 1.06 * TIGHT[st.font];
+  // 漢字と下の文字をひとまとまりにして、札の中央に置く
+  const below = y ? 66 : 0, { q, high } = measure(w - 110, h - 130 - below), top = y0 + (h - high - below) / 2, mid = top + high / 2, step = q * 1.06 * TIGHT[st.font];
   g.font = `${q}px ${ff}`;
   st.words.forEach((v, i) => { const line = (i - (st.words.length - 1) / 2) * q * 1.1, k = v.segs; k.forEach((s, j) => { const at = (j - (k.length - 1) / 2) * step; wide ? g.fillText(s.kanji, W / 2 + at, mid + line) : g.fillText(s.kanji, W / 2 - line, mid + at); }); });
-  if (y) { let f = 44; do g.font = `700 ${f--}px ${sans}`; while (f > 14 && g.measureText(y).width > w - 130); g.fillText(y, W / 2, y0 + h - 91); }
+  if (y) { let f = 44; do g.font = `700 ${f--}px ${sans}`; while (f > 14 && g.measureText(y).width > w - 130); g.fillText(y, W / 2, top + high + 38); }
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 // 公開先が Claude の artifact なら専用の保存機能、普通のサイトなら <a download>
