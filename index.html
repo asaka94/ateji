@@ -32,6 +32,7 @@ nav{display:flex;align-items:center;justify-content:space-between;padding-top:26
 nav b{font-weight:900;font-size:18px}
 nav button{background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:0 8px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:clamp(24px,6vw,80px);align-items:center;padding-block:20px 56px}
+.top .logo{font-size:clamp(30px,4.4vw,44px);line-height:1.15;font-weight:900;white-space:nowrap;display:flex;align-items:baseline;gap:.35em}.logo span+span{font-size:1.18em;line-height:1}
 h1{font-size:clamp(32px,5vw,52px);line-height:1.08;font-weight:900;margin:0 0 14px;text-wrap:balance;word-break:auto-phrase}
 .hero p{margin:0 0 22px;max-width:46ch}
 label{display:block;font-weight:700;margin-bottom:4px}
@@ -88,7 +89,7 @@ footer{background:#17110f;color:#fff;padding-block:22px;font-size:14px}
 <div class="top">
   <div class="beam"></div>
   <div class="in">
-    <nav><b>当て字</b><button id="ui" type="button"></button></nav>
+    <nav><b class="logo"><span lang="ja">当て字</span> <span>ateji</span></b><button id="ui" type="button"></button></nav>
     <div class="hero">
       <form id="form">
         <h1 data-t="title"></h1>
