@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ateji name maker</title>
+<meta name="claude:search" content="A name-to-kanji converter. Type a name in any of many alphabets and see it written in Japanese kanji chosen for their sound (ateji), shown on a shrine-style name slip. Swap each character by meaning, change the lettering, copy or save the picture. Vermilion, white and black.">
+<meta name="description" content="Write your name in your own language and get it in Japanese kanji, chosen by sound and meaning.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<!-- __SITE__ は公開時に .github/workflows/pages.yml が実際の URL に置き換える -->
+<meta property="og:type" content="website"><meta property="og:url" content="__SITE__/">
+<meta property="og:title" content="Your name in Japanese kanji"><meta property="og:description" content="Write your name in your own language and get it in Japanese kanji, chosen by sound and meaning.">
+<meta property="og:image" content="__SITE__/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Shippori+Mincho+B1:wght@800&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--red:#c9241a;--deep:#8f140d;--ink:light-dark(#17110f,#f6efec);--bg:light-dark(#fff,#17110f);--soft:light-dark(#f7e4e1,#2c1e1b);--link:light-dark(#b01c13,#ff9a8c);--k:"Yuji Boku"}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans CJK JP",sans-serif;overflow-x:clip}
+.in{max-width:1180px;margin:auto;padding-inline:max(5vw,16px)}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:4px}
+button,select{cursor:pointer}
+:focus-visible{outline:3px solid #ffd9d2;outline-offset:2px}
+main section :focus-visible{outline-color:var(--link)}
+.top{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.beam{background:#17110f;height:18px;box-shadow:0 10px 0 var(--deep)}
+.top .in{position:relative}
+nav{display:flex;align-items:center;justify-content:space-between;padding-top:26px}
+nav b{font-weight:900;font-size:18px}
+nav button{background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:0 8px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:clamp(24px,6vw,80px);align-items:center;padding-block:20px 56px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.08;font-weight:900;margin:0 0 14px;text-wrap:balance;word-break:auto-phrase}
+.hero p{margin:0 0 22px;max-width:46ch}
+label{display:block;font-weight:700;margin-bottom:4px}
+.top input,.top select{width:100%;background:#fff;color:#17110f;border:0;padding:0 14px}
+#name{font-size:26px;font-weight:700;min-height:64px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+#note{margin:12px 0 6px;min-height:3.2em;font-size:15px}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.try button{background:#fff;color:#17110f;border:3px double #17110f;padding:2px 12px;font-weight:700}
+.try button:hover{background:#ffe9e5}
+figure{margin:0;display:grid;justify-items:center;gap:32px}
+#slip{position:relative;background:#fff;color:#17110f;width:min(100%,330px);aspect-ratio:5/9;padding:14px;box-shadow:12px 14px 0 var(--deep)}
+#slip>div{border:7px solid #17110f;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:8px 6px 10px}
+#kanji{writing-mode:vertical-rl;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.04;font-family:var(--k),"Noto Serif CJK JP",serif}
+#kanji span{white-space:nowrap}
+#yomi{text-align:center;font-weight:700;font-size:15px;line-height:1.3;border-top:2px solid #17110f;padding-top:8px}
+.act{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.act button{background:#17110f;color:#fff;border:0;padding:0 16px;font-weight:700}
+.act button:hover{background:#3a2a26}
+.act button.main{background:#fff;color:#17110f}
+section{padding-block:clamp(32px,5vw,64px)}
+h2{font-size:clamp(24px,3.4vw,34px);line-height:1.2;font-weight:900;margin:0 0 8px}
+section p{max-width:66ch;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:16px 32px;margin:20px 0 28px}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.alt button{background:var(--soft);border:2px solid transparent;padding:0 14px}
+.seg button[aria-pressed=true],.alt button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.seg button:hover,.alt button:hover{border-color:var(--link)}
+.word+.word{margin-top:28px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1.5fr);gap:8px 24px;align-items:center;padding-block:14px;border-top:2px solid var(--ink)}
+.row>b{font:400 80px/1 var(--k),"Noto Serif CJK JP",serif}
+.row strong{display:block;font-size:20px;line-height:1.3}
+.alt{display:flex;flex-wrap:wrap;gap:6px}
+.alt button{padding:4px 10px;display:grid;justify-items:center;line-height:1.25;font-size:13px;max-width:150px}
+.alt button i{font:400 28px/1.1 var(--k),"Noto Serif CJK JP",serif}
+.about{background:var(--red);color:#fff}
+.about .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(24px,6vw,80px)}
+footer{background:#17110f;color:#fff;padding-block:22px;font-size:14px}
+@media(max-width:680px){.hero{grid-template-columns:minmax(0,1fr);padding-bottom:44px}#slip{width:min(76%,290px)}.row{grid-template-columns:76px minmax(0,1fr)}.row>b{font-size:64px}.alt{grid-column:1/-1}.about .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="beam"></div>
+  <div class="in">
+    <nav><b>当て字</b><button id="ui" type="button"></button></nav>
+    <div class="hero">
+      <form id="form">
+        <h1 data-t="title"></h1>
+        <p data-t="lead"></p>
+        <label for="name" data-t="name"></label>
+        <input id="name" maxlength="60" autocomplete="off" spellcheck="false" dir="auto">
+        <div class="two">
+          <div><label for="lang" data-t="lang"></label><select id="lang"></select></div>
+          <div><label for="sound" data-t="sound"></label><input id="sound" maxlength="60" autocomplete="off" spellcheck="false"></div>
+        </div>
+        <p id="note" aria-live="polite"></p>
+        <span data-t="try"></span>
+        <div class="try" id="try"></div>
+      </form>
+      <figure>
+        <div id="slip" lang="ja"><div><div id="kanji" aria-live="polite"></div><div id="yomi"></div></div></div>
+        <div class="act"><button class="main" id="again" type="button" data-t="again"></button><button id="copy" type="button" data-t="copy"></button><button id="save" type="button" data-t="save"></button></div>
+      </figure>
+    </div>
+  </div>
+</div>
+<main>
+  <section><div class="in">
+    <h2 data-t="h2"></h2><p data-t="pick"></p>
+    <div class="bar">
+      <fieldset><legend data-t="mood"></legend><div class="seg" id="mood"></div></fieldset>
+      <fieldset><legend data-t="font"></legend><div class="seg" id="font"></div></fieldset>
+    </div>
+    <div id="rows"></div>
+  </div></section>
+  <section class="about"><div class="in">
+    <div><h2 data-t="a1"></h2><p data-t="a2"></p></div>
+    <div><h2 data-t="b1"></h2><p data-t="b2"></p></div>
+  </div></section>
+</main>
+<footer><div class="in" data-t="foot"></div></footer>
+<script src="kanji.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), A = Ateji;
+const UI = {
+  en: { other: '日本語', title: 'Your name in Japanese kanji', lead: 'Type your name the way you write it at home. Each kanji is chosen for its sound, and you can choose its meaning.',
+    name: 'Your name', lang: 'Name’s language', sound: 'How it sounds', try: 'Or try an example', again: 'Another version', copy: 'Copy', save: 'Save picture', copied: 'Copied', nocopy: 'Copy failed',
+    h2: 'What each kanji means', pick: 'Choose another kanji with the same sound to change your name slip.', mood: 'Feeling', font: 'Lettering',
+    moods: ['Any', 'Nature', 'Strength', 'Grace', 'Virtue'], fonts: ['Brush', 'Classic', 'Bold'], auto: 'Detect automatically', olang: 'Other (Latin letters)',
+    guess: 'This reading is a guess. If it sounds wrong, type it by sound in “How it sounds”, for example “maikeru”.', ok: 'Reading not quite right? Edit “How it sounds” in kana or plain letters.',
+    han: 'Your name is already in kanji, so it stays as it is. For a version by sound, type the pronunciation in “How it sounds”.', none: 'Type a name to begin.', bad: 'This writing system isn’t supported yet. Type the pronunciation in “How it sounds”.',
+    a1: 'What is ateji?', a2: 'Ateji are kanji used for their sound. Coffee, for example, can be written 珈琲. Names from abroad are normally written in katakana, so a kanji version is a playful extra, and there is never only one right answer.',
+    b1: 'Before you make it permanent', b2: 'These are not official names, and a Japanese reader may not guess the sound without the katakana beside it. Some kanji use a shortened reading, as in Japanese given names. Before a tattoo or a carved seal, ask a Japanese speaker to check it.',
+    foot: 'Names are converted in your browser and are not sent anywhere. Fonts are loaded from Google Fonts.' },
+  ja: { other: 'English', title: 'あなたの名前を漢字に', lead: '母国語の文字のまま名前を入力してください。音に合う漢字を選び、意味の好みで入れ替えられます。',
+    name: '名前', lang: '名前の言語', sound: '読み', try: '例で試す', again: '別の案', copy: 'コピー', save: '画像を保存', copied: 'コピーしました', nocopy: 'コピーできません',
+    h2: '一字ずつの意味', pick: '同じ音の別の漢字を選ぶと、札の字が変わります。', mood: '雰囲気', font: '書体',
+    moods: ['指定なし', '自然', '力強さ', '優美', '徳'], fonts: ['筆', '明朝', '極太'], auto: '自動で判定', olang: 'その他(ラテン文字)',
+    guess: 'この読みは推定です。違っていれば「読み」をかなかローマ字で直してください。', ok: '読みが違うときは「読み」をかなかローマ字で直せます。',
+    han: 'すでに漢字の名前なので、そのまま表示しています。音で当て字にするには「読み」に発音を入れてください。', none: '名前を入力してください。', bad: 'この文字にはまだ対応していません。「読み」に発音を入れてください。',
+    a1: '当て字とは', a2: '漢字を意味ではなく音で使う書き方です。珈琲(コーヒー)がその一例です。外国の名前はふつうカタカナで書くので、漢字の名前は遊びの一つで、正解は一つではありません。',
+    b1: '彫る前に確認を', b2: '正式な名前ではなく、カタカナが添えられていないと日本人にも読めないことがあります。人名のように読みの一部だけを使う字もあります。入れ墨や印鑑にする前に、日本語のわかる人に確かめてもらってください。',
+    foot: '変換はブラウザの中で行い、名前はどこにも送りません。書体は Google Fonts から読み込みます。' },
+};
+const LANGS = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt', 'Português'], ['pl', 'Polski'], ['tr', 'Türkçe'], ['vi', 'Tiếng Việt'], ['id', 'Indonesia / Melayu'], ['other', '']];
+const TRY = ['김민준', 'Наташа', 'محمد', 'प्रिया', 'Chloé', 'Νίκος', 'สมชาย', 'Alejandro'];
+const MOOD = ['', 'n', 's', 'g', 'w'], FONT = ['"Yuji Boku"', '"Shippori Mincho B1"', '"Dela Gothic One"'];
+const nav = (navigator.language || 'en').slice(0, 2), home = nav === 'ms' ? 'id' : LANGS.some(l => l[0] === nav) ? nav : 'en';
+let st = { ui: nav === 'ja' ? 'ja' : 'en', name: 'Olivia', lang: 'auto', sound: null, mood: '', font: 0, n: 0, words: null };
+let t, info = [];
+const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+// 入力から組み直す。words を残せば手で選んだ字を保つ
+function build() {
+  info = A.read(st.name, st.lang, home);
+  const readings = st.sound === null ? info.map(w => w.kana) : A.sound(st.sound);
+  st.words = readings.map((kana, i) => {
+    if (!kana && info[i]?.script === 'han') return { kana: '', segs: [...info[i].src].map(c => ({ kanji: c, read: '' })) };
+    const list = A.compose(kana, { mood: st.mood });
+    return { kana, segs: (list[st.n % (list.length || 1)] || []).map(s => ({ ...s })) };
+  }).filter(w => w.segs.length);
+}
+const text = () => st.words.map(w => w.segs.map(s => s.kanji).join('')).join(' ');
+const yomi = () => st.words.map(w => A.kata(w.kana)).filter(Boolean).join('・');
+function draw() {
+  t = UI[st.ui]; document.documentElement.lang = st.ui;
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t[e.dataset.t]);
+  $('ui').textContent = t.other; $('ui').lang = st.ui === 'en' ? 'ja' : 'en';
+  $('lang').innerHTML = [['auto', t.auto], ...LANGS].map(([v, l]) => `<option value="${v}">${l || t.olang}</option>`).join(''); $('lang').value = st.lang;
+  if (document.activeElement !== $('name')) $('name').value = st.name;
+  if (document.activeElement !== $('sound')) $('sound').value = st.sound ?? info.map(w => A.kata(w.kana)).filter(Boolean).join(' ');
+  document.documentElement.style.setProperty('--k', FONT[st.font]);
+  $('mood').innerHTML = t.moods.map((m, i) => `<button type="button" data-m="${i}" aria-pressed="${MOOD[i] === st.mood}">${m}</button>`).join('');
+  $('font').innerHTML = t.fonts.map((m, i) => `<button type="button" data-f="${i}" aria-pressed="${i === st.font}">${m}</button>`).join('');
+  const any = st.words.length > 0;
+  $('note').textContent = !st.name.trim() && !any ? t.none : !any ? t.bad : st.sound === null && info.some(w => w.script === 'han') ? t.han : st.sound === null && info.some(w => !w.sure) ? t.guess : t.ok;
+  $('kanji').innerHTML = st.words.map(w => `<span>${esc(w.segs.map(s => s.kanji).join(''))}</span>`).join('');
+  $('yomi').textContent = yomi() || '\u00a0'; fit();
+  for (const b of ['again', 'copy', 'save']) $(b).disabled = !any;
+  $('rows').innerHTML = st.words.map((w, i) => `<div class="word">${w.segs.map((s, j) => {
+    const o = A.optionsFor(s.read), m = A.mean(s.kanji);
+    return `<div class="row"><b lang="ja">${esc(s.kanji)}</b><div><strong>${m ? m[0] : ''}</strong>${s.read ? `<span lang="ja">${A.kata(s.read)}</span>` : ''}</div><div class="alt">${o.length > 1 ? o.map(k => `<button type="button" data-w="${i}" data-s="${j}" data-k="${k}" aria-pressed="${k === s.kanji}"><i lang="ja">${k}</i>${A.mean(k)[0]}</button>`).join('') : ''}</div></div>`;
+  }).join('')}</div>`).join('');
+}
+function fit() {
+  const b = $('kanji'), n = Math.max(1, ...st.words.map(w => w.segs.length));
+  b.style.fontSize = Math.min(b.clientHeight / (n * 1.06), b.clientWidth / (Math.max(1, st.words.length) * 1.1)) + 'px';
+}
+const go = () => { build(); draw(); };
+
+$('form').addEventListener('submit', e => e.preventDefault());
+$('name').addEventListener('input', e => { st.name = e.target.value; st.sound = null; st.n = 0; go(); });
+$('sound').addEventListener('input', e => { st.sound = e.target.value.trim() ? e.target.value : null; st.n = 0; go(); });
+for (const i of ['name', 'sound']) $(i).addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $(i)) $(i).value = i === 'name' ? st.name : st.sound ?? info.map(w => A.kata(w.kana)).filter(Boolean).join(' '); }));
+$('lang').addEventListener('change', e => { st.lang = e.target.value; st.sound = null; st.n = 0; go(); });
+$('ui').addEventListener('click', () => { st.ui = st.ui === 'en' ? 'ja' : 'en'; draw(); });
+$('again').addEventListener('click', () => { st.n++; go(); });
+$('try').innerHTML = TRY.map(n => `<button type="button" dir="auto">${n}</button>`).join('');
+$('try').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { Object.assign(st, { name: b.textContent, lang: 'auto', sound: null, n: 0 }); go(); } });
+$('mood').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.mood = MOOD[b.dataset.m]; st.n = 0; go(); $('mood').children[b.dataset.m].focus(); } });
+$('font').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.font = +b.dataset.f; draw(); $('font').children[st.font].focus(); } });
+$('rows').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { w, s, k } = b.dataset; st.words[w].segs[s].kanji = k; draw(); document.querySelector(`[data-w="${w}"][data-s="${s}"][data-k="${k}"]`).focus({ preventScroll: true }); });
+const flash = (b, m) => { b.textContent = m; setTimeout(() => b.textContent = t[b.dataset.t], 1500); };
+$('copy').addEventListener('click', async e => {
+  const y = yomi(), m = st.words.flatMap(w => w.segs).map(s => A.mean(s.kanji) ? `${s.kanji}: ${A.mean(s.kanji)[0]}` : '').filter(Boolean).join('\n');
+  try { await navigator.clipboard.writeText(`${text()}${y ? ` (${y})` : ''}\n${m}`.trim()); flash(e.target, t.copied); } catch { flash(e.target, t.nocopy); }
+});
+
+async function picture() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1080; c.height = 1350;
+  const ff = `${FONT[st.font]},"Noto Serif CJK JP",serif`, sans = '"Zen Kaku Gothic New",sans-serif', y = yomi();
+  await Promise.all([document.fonts.load(`80px ${FONT[st.font]}`, text()), document.fonts.load(`700 40px ${sans}`, y)]).catch(() => {});
+  g.fillStyle = '#c9241a'; g.fillRect(0, 0, 1080, 1350); g.fillStyle = '#8f140d'; g.fillRect(0, 46, 1080, 26); g.fillRect(247, 153, 640, 1090);
+  g.fillStyle = '#17110f'; g.fillRect(0, 0, 1080, 46); g.fillStyle = '#fff'; g.fillRect(220, 125, 640, 1090);
+  g.strokeStyle = '#17110f'; g.lineWidth = 15; g.strokeRect(254, 159, 572, 1022); g.lineWidth = 4; g.beginPath(); g.moveTo(276, 1080); g.lineTo(804, 1080); g.stroke();
+  g.fillStyle = '#17110f'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const n = Math.max(...st.words.map(w => w.segs.length)), q = Math.min(880 / (n * 1.06), 530 / (st.words.length * 1.1));
+  g.font = `${q}px ${ff}`;
+  st.words.forEach((w, i) => { const x = 540 + ((st.words.length - 1) / 2 - i) * q * 1.1, k = w.segs; k.forEach((s, j) => g.fillText(s.kanji, x, 625 + (j - (k.length - 1) / 2) * q * 1.06)); });
+  let f = 44; do g.font = `700 ${f--}px ${sans}`; while (f > 14 && g.measureText(y).width > 510); g.fillText(y, 540, 1124);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+// 公開先が Claude の artifact なら専用の保存機能、普通のサイトなら <a download>
+let dl = null; const hosted = !!window.claude?.use;
+if (hosted) { $('save').hidden = true; claude.use('downloads').then(d => { dl = d; $('save').hidden = !d; }, () => {}); }
+$('save').addEventListener('click', async () => {
+  const data = await picture(), filename = 'kanji-name.png';
+  if (hosted) { try { await dl.save({ filename, data }); } catch {} return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+const ro = new ResizeObserver(fit); ro.observe($('slip'));
+const start = d => { if (d?.words) { Object.assign(st, d); info = A.read(st.name, st.lang, home); draw(); } else go(); };
+const hot = window.claude?.hot; hot?.snapshot?.(() => st);
+start(hot?.data); hot?.ready?.(d => { if (d?.words) start(d); });
+}
+</script>
+</body>
+</html>
