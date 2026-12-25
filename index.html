@@ -159,28 +159,28 @@ const UI = {
   en: { title: 'Your name in Japanese kanji', lead: 'Type your name the way you write it at home. Each kanji is chosen for its sound, and you can choose its meaning.',
     name: 'Your name', lang: 'Name’s language', sound: 'How it sounds', try: 'Or try an example', again: 'Another version', copy: 'Copy', save: 'Save picture', copied: 'Copied', nocopy: 'Copy failed',
     h2: 'What each kanji means', pick: 'Choose another kanji with the same sound to change your name slip.', mood: 'Feeling', font: 'Lettering', wide: 'Direction', wides: ['Vertical', 'Horizontal'], frame: 'Border', frames: ['On', 'Off'], ruby: 'Text below', rubys: ['Reading', 'My name', 'None'],
-    moods: ['Any', 'Nature', 'Strength', 'Grace', 'Virtue'], fonts: ['Neat brush', 'Thick brush', 'Flowing brush', 'Ancient brush', 'Pen', 'Antique print', 'Classic print', 'Extra bold'], auto: 'Detect automatically', olang: 'Other (Latin letters)',
+    moods: ['Any', 'Nature', 'Strength', 'Grace', 'Virtue'], fonts: ['Neat brush', 'Thick brush', 'Ancient brush', 'Pen', 'Antique print', 'Classic print', 'Extra bold'], auto: 'Detect automatically', olang: 'Other (Latin letters)',
     guess: 'This reading is a guess. If it sounds wrong, type it by sound in “How it sounds”, for example “maikeru”.', ok: 'Reading not quite right? Edit “How it sounds” in kana or plain letters.',
     han: 'Your name is already in kanji, so it stays as it is. For a version by sound, type the pronunciation in “How it sounds”.', none: 'Type a name to begin.', bad: 'This writing system isn’t supported yet. Type the pronunciation in “How it sounds”.',
     a1: 'What is ateji?', a2: 'Ateji are kanji used for their sound. Coffee, for example, can be written 珈琲. Names from abroad are normally written in katakana, so a kanji version is a playful extra, and there is never only one right answer.',
     b1: 'Before you make it permanent', b2: 'These are not official names, and a Japanese reader may not guess the sound without the katakana beside it. Some kanji use a shortened reading, as in Japanese given names. Before a tattoo or a carved seal, ask a Japanese speaker to check it.',
-    foot: 'Names are converted in your browser and are not sent anywhere. Brush fonts: TW-Kai (Ministry of Digital Affairs, Taiwan), Kouzan Gyosho (Aoyagi Kouzan), Aoyagi Reisho Simo (Aoyagi Kouzan, SIMO). Other fonts are loaded from Google Fonts.' },
+    foot: 'Names are converted in your browser and are not sent anywhere. Brush fonts: TW-Kai (Ministry of Digital Affairs, Taiwan), Aoyagi Reisho Simo (Aoyagi Kouzan, SIMO). Other fonts are loaded from Google Fonts.' },
   ja: { title: 'あなたの名前を漢字に', lead: '母国語の文字のまま名前を入力してください。音に合う漢字を選び、意味の好みで入れ替えられます。',
     name: '名前', lang: '名前の言語', sound: '読み', try: '例で試す', again: '別の案', copy: 'コピー', save: '画像を保存', copied: 'コピーしました', nocopy: 'コピーできません',
     h2: '一字ずつの意味', pick: '同じ音の別の漢字を選ぶと、札の字が変わります。', mood: '雰囲気', font: '書体', wide: '向き', wides: ['縦', '横'], frame: '枠線', frames: ['あり', 'なし'], ruby: '下の文字', rubys: ['読み仮名', '元の名前', 'なし'],
-    moods: ['指定なし', '自然', '力強さ', '優美', '徳'], fonts: ['楷書', '太筆', '行書', '隷書', 'ペン字', '古風', '明朝', '極太'], auto: '自動で判定', olang: 'その他(ラテン文字)',
+    moods: ['指定なし', '自然', '力強さ', '優美', '徳'], fonts: ['楷書', '太筆', '隷書', 'ペン字', '古風', '明朝', '極太'], auto: '自動で判定', olang: 'その他(ラテン文字)',
     guess: 'この読みは推定です。違っていれば「読み」をかなかローマ字で直してください。', ok: '読みが違うときは「読み」をかなかローマ字で直せます。',
     han: 'すでに漢字の名前なので、そのまま表示しています。音で当て字にするには「読み」に発音を入れてください。', none: '名前を入力してください。', bad: 'この文字にはまだ対応していません。「読み」に発音を入れてください。',
     a1: '当て字とは', a2: '漢字を意味ではなく音で使う書き方です。珈琲(コーヒー)がその一例です。外国の名前はふつうカタカナで書くので、漢字の名前は遊びの一つで、正解は一つではありません。',
     b1: '彫る前に確認を', b2: '正式な名前ではなく、カタカナが添えられていないと日本人にも読めないことがあります。人名のように読みの一部だけを使う字もあります。入れ墨や印鑑にする前に、日本語のわかる人に確かめてもらってください。',
-    foot: '変換はブラウザの中で行い、名前はどこにも送りません。楷書は「全字庫正楷體」(台湾・數位發展部)、行書は「衡山毛筆フォント行書」(青柳衡山)、隷書は「青柳隷書しも」(青柳衡山・SIMO)です。ほかの書体は Google Fonts から読み込みます。' },
+    foot: '変換はブラウザの中で行い、名前はどこにも送りません。楷書は「全字庫正楷體」(台湾・數位發展部)、隷書は「青柳隷書しも」(青柳衡山・SIMO)です。ほかの書体は Google Fonts から読み込みます。' },
   ...LANG.UI,
 };
 const UINAMES = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', it: 'Italiano', ja: '日本語' };
 const mean = k => LANG.MEAN[st.ui]?.[k] ?? A.mean(k)?.[0] ?? '';
 const LANGS = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt', 'Português'], ['pl', 'Polski'], ['tr', 'Türkçe'], ['vi', 'Tiếng Việt'], ['id', 'Indonesia / Melayu'], ['other', '']];
 const TRY = ['Наташа', 'محمد', 'प्रिया', 'Chloé', 'Νίκος', 'สมชาย', 'Alejandro'];
-const MOOD = ['', 'n', 's', 'g', 'w'], FONT = ['"Kaisho"', '"Yuji Boku"', '"Gyosho"', '"Reisho"', '"LXGW WenKai TC"', '"Zen Antique"', '"Shippori Mincho B1"', '"Dela Gothic One"'], TIGHT = [0.92, 0.98, 0.84, 0.9, 1, 1, 1, 1]; // TIGHT: 字面の小さい書体は字送りを詰めて大きく見せる
+const MOOD = ['', 'n', 's', 'g', 'w'], FONT = ['"Kaisho"', '"Yuji Boku"', '"Reisho"', '"LXGW WenKai TC"', '"Zen Antique"', '"Shippori Mincho B1"', '"Dela Gothic One"'], TIGHT = [0.92, 0.98, 0.9, 1, 1, 1, 1]; // TIGHT: 字面の小さい書体は字送りを詰めて大きく見せる
 const nav = (navigator.language || 'en').slice(0, 2), home = nav === 'ms' ? 'id' : LANGS.some(l => l[0] === nav) ? nav : 'en';
 let st = { ui: UI[nav] ? nav : 'en', name: 'Olivia', lang: 'auto', sound: null, mood: '', font: 0, wide: 0, frame: 0, ruby: 0, n: 0, words: null, seal: { round: true, white: false, mm: 18, mirror: false, word: -1 } };
 let t, info = [], seal = null;

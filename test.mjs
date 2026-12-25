@@ -55,6 +55,6 @@ for (let n = 1; n <= Seal.MAX; n++) for (const round of [true, false]) for (cons
     if (!existsSync(at(file))) no(`書体のファイルが無い ${file}`); has[name] ??= new Set();
     for (const [, a, b] of range.matchAll(/U\+([0-9a-f]+)(?:-([0-9a-f]+))?/g)) for (let i = parseInt(a, 16); i <= parseInt(b ?? a, 16); i++) has[name].add(i);
   }
-  for (const name of ['Kaisho', 'Gyosho', 'Reisho']) for (const k of [' ', ...new Set(Object.values(KANJI.READ).flat())]) if (!has[name]?.has(k.codePointAt(0))) no(`${name} に無い字 ${k}`);
+  for (const name of ['Kaisho', 'Reisho']) for (const k of [' ', ...new Set(Object.values(KANJI.READ).flat())]) if (!has[name]?.has(k.codePointAt(0))) no(`${name} に無い字 ${k}`);
 }
 console.log(bad ? `失敗 ${bad}` : '全て合格'); process.exit(bad ? 1 : 0);
