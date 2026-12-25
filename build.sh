@@ -3,5 +3,5 @@
 set -eu
 cd "$(dirname "$0")"
 rm -rf _site && mkdir _site
-cp -r fonts index.html kanji.js engine.js seal.js seal-ui.js og.png icon.png _site/
+cp -r fonts index.html kanji.js engine.js lang.js seal.js seal-ui.js og.png icon.png _site/
 sed -i "s|__SITE__|${1%/}|g" _site/index.html

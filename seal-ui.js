@@ -40,7 +40,7 @@ root.initSeal = function (opt, save) {
   let view, t, job = 0, cur = null;
   const seg = (id, names, on) => $(id).innerHTML = names.map((m, i) => `<button type="button" data-i="${i}" aria-pressed="${i === on}">${m}</button>`).join('');
   async function draw() {
-    const me = ++job, { words, font, ui } = view; t = TXT[ui]; cur = null;
+    const me = ++job, { words, font, ui } = view; t = TXT[ui] ?? LANG.SEAL[ui]; cur = null;
     document.querySelectorAll('[data-s]:not([data-w])').forEach(e => e.textContent = t[e.dataset.s]);
     if (opt.word >= words.length) opt.word = -1;
     $('seal-which').hidden = words.length < 2;

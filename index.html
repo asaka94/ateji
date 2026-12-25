@@ -28,9 +28,9 @@ main section :focus-visible{outline-color:var(--link)}
 .top{background:var(--red);color:#fff;position:relative;overflow:hidden}
 .beam{background:#17110f;height:18px;box-shadow:0 10px 0 var(--deep)}
 .top .in{position:relative}
-nav{display:flex;align-items:center;justify-content:space-between;padding-top:26px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:26px}
 nav b{font-weight:900;font-size:18px}
-nav button{background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:0 8px}
+.top nav select{width:auto;flex:none;background:var(--deep);color:#fff;padding:0 10px}.top nav select option{background:#fff;color:#17110f}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:clamp(24px,6vw,80px);align-items:start;padding-block:20px 56px}
 .top .logo{font-size:clamp(30px,4.4vw,44px);line-height:1.15;font-weight:900;white-space:nowrap;display:flex;align-items:baseline;gap:.35em}.logo span+span{font-size:1.18em;line-height:1}
 h1{font-size:clamp(32px,5vw,52px);line-height:1.08;font-weight:900;margin:0 0 14px;text-wrap:balance;word-break:auto-phrase}
@@ -93,7 +93,7 @@ footer{background:#17110f;color:#fff;padding-block:22px;font-size:14px}
 <div class="top">
   <div class="beam"></div>
   <div class="in">
-    <nav><b class="logo"><span lang="ja">当て字</span> <span>ateji</span></b><button id="ui" type="button"></button></nav>
+    <nav><b class="logo"><span lang="ja">当て字</span> <span>ateji</span></b><select id="ui" aria-label="Language / 言語"></select></nav>
     <div class="hero">
       <form id="form">
         <h1 data-t="title"></h1>
@@ -149,13 +149,14 @@ footer{background:#17110f;color:#fff;padding-block:22px;font-size:14px}
 <footer><div class="in" data-t="foot"></div></footer>
 <script src="kanji.js"></script>
 <script src="engine.js"></script>
+<script src="lang.js"></script>
 <script src="seal.js"></script>
 <script src="seal-ui.js"></script>
 <script>
 {
 const $ = i => document.getElementById(i), A = Ateji;
 const UI = {
-  en: { other: '日本語', title: 'Your name in Japanese kanji', lead: 'Type your name the way you write it at home. Each kanji is chosen for its sound, and you can choose its meaning.',
+  en: { title: 'Your name in Japanese kanji', lead: 'Type your name the way you write it at home. Each kanji is chosen for its sound, and you can choose its meaning.',
     name: 'Your name', lang: 'Name’s language', sound: 'How it sounds', try: 'Or try an example', again: 'Another version', copy: 'Copy', save: 'Save picture', copied: 'Copied', nocopy: 'Copy failed',
     h2: 'What each kanji means', pick: 'Choose another kanji with the same sound to change your name slip.', mood: 'Feeling', font: 'Lettering', wide: 'Direction', wides: ['Vertical', 'Horizontal'], frame: 'Border', frames: ['On', 'Off'], ruby: 'Text below', rubys: ['Reading', 'My name', 'None'],
     moods: ['Any', 'Nature', 'Strength', 'Grace', 'Virtue'], fonts: ['Neat brush', 'Thick brush', 'Flowing brush', 'Ancient brush', 'Pen', 'Antique print', 'Classic print', 'Extra bold'], auto: 'Detect automatically', olang: 'Other (Latin letters)',
@@ -164,7 +165,7 @@ const UI = {
     a1: 'What is ateji?', a2: 'Ateji are kanji used for their sound. Coffee, for example, can be written 珈琲. Names from abroad are normally written in katakana, so a kanji version is a playful extra, and there is never only one right answer.',
     b1: 'Before you make it permanent', b2: 'These are not official names, and a Japanese reader may not guess the sound without the katakana beside it. Some kanji use a shortened reading, as in Japanese given names. Before a tattoo or a carved seal, ask a Japanese speaker to check it.',
     foot: 'Names are converted in your browser and are not sent anywhere. Brush fonts: TW-Kai (Ministry of Digital Affairs, Taiwan), Kouzan Gyosho (Aoyagi Kouzan), Aoyagi Reisho Simo (Aoyagi Kouzan, SIMO). Other fonts are loaded from Google Fonts.' },
-  ja: { other: 'English', title: 'あなたの名前を漢字に', lead: '母国語の文字のまま名前を入力してください。音に合う漢字を選び、意味の好みで入れ替えられます。',
+  ja: { title: 'あなたの名前を漢字に', lead: '母国語の文字のまま名前を入力してください。音に合う漢字を選び、意味の好みで入れ替えられます。',
     name: '名前', lang: '名前の言語', sound: '読み', try: '例で試す', again: '別の案', copy: 'コピー', save: '画像を保存', copied: 'コピーしました', nocopy: 'コピーできません',
     h2: '一字ずつの意味', pick: '同じ音の別の漢字を選ぶと、札の字が変わります。', mood: '雰囲気', font: '書体', wide: '向き', wides: ['縦', '横'], frame: '枠線', frames: ['あり', 'なし'], ruby: '下の文字', rubys: ['読み仮名', '元の名前', 'なし'],
     moods: ['指定なし', '自然', '力強さ', '優美', '徳'], fonts: ['楷書', '太筆', '行書', '隷書', 'ペン字', '古風', '明朝', '極太'], auto: '自動で判定', olang: 'その他(ラテン文字)',
@@ -173,12 +174,15 @@ const UI = {
     a1: '当て字とは', a2: '漢字を意味ではなく音で使う書き方です。珈琲(コーヒー)がその一例です。外国の名前はふつうカタカナで書くので、漢字の名前は遊びの一つで、正解は一つではありません。',
     b1: '彫る前に確認を', b2: '正式な名前ではなく、カタカナが添えられていないと日本人にも読めないことがあります。人名のように読みの一部だけを使う字もあります。入れ墨や印鑑にする前に、日本語のわかる人に確かめてもらってください。',
     foot: '変換はブラウザの中で行い、名前はどこにも送りません。楷書は「全字庫正楷體」(台湾・數位發展部)、行書は「衡山毛筆フォント行書」(青柳衡山)、隷書は「青柳隷書しも」(青柳衡山・SIMO)です。ほかの書体は Google Fonts から読み込みます。' },
+  ...LANG.UI,
 };
+const UINAMES = { en: 'English', ja: '日本語', es: 'Español', fr: 'Français', de: 'Deutsch', it: 'Italiano' };
+const mean = k => LANG.MEAN[st.ui]?.[k] ?? A.mean(k)?.[0] ?? '';
 const LANGS = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt', 'Português'], ['pl', 'Polski'], ['tr', 'Türkçe'], ['vi', 'Tiếng Việt'], ['id', 'Indonesia / Melayu'], ['other', '']];
 const TRY = ['김민준', 'Наташа', 'محمد', 'प्रिया', 'Chloé', 'Νίκος', 'สมชาย', 'Alejandro'];
 const MOOD = ['', 'n', 's', 'g', 'w'], FONT = ['"Kaisho"', '"Yuji Boku"', '"Gyosho"', '"Reisho"', '"LXGW WenKai TC"', '"Zen Antique"', '"Shippori Mincho B1"', '"Dela Gothic One"'], TIGHT = [0.92, 0.98, 0.84, 0.9, 1, 1, 1, 1]; // TIGHT: 字面の小さい書体は字送りを詰めて大きく見せる
 const nav = (navigator.language || 'en').slice(0, 2), home = nav === 'ms' ? 'id' : LANGS.some(l => l[0] === nav) ? nav : 'en';
-let st = { ui: nav === 'ja' ? 'ja' : 'en', name: 'Olivia', lang: 'auto', sound: null, mood: '', font: 0, wide: 0, frame: 0, ruby: 0, n: 0, words: null, seal: { round: true, white: false, mm: 18, mirror: false, word: -1 } };
+let st = { ui: UI[nav] ? nav : 'en', name: 'Olivia', lang: 'auto', sound: null, mood: '', font: 0, wide: 0, frame: 0, ruby: 0, n: 0, words: null, seal: { round: true, white: false, mm: 18, mirror: false, word: -1 } };
 let t, info = [], seal = null;
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -199,7 +203,7 @@ const LOOK = ['wide', 'frame', 'ruby'], shown = () => [yomi(), st.words.length ?
 function draw() {
   t = UI[st.ui]; document.documentElement.lang = st.ui;
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t[e.dataset.t]);
-  $('ui').textContent = t.other; $('ui').lang = st.ui === 'en' ? 'ja' : 'en';
+  $('ui').value = st.ui;
   $('lang').innerHTML = [['auto', t.auto], ...LANGS].map(([v, l]) => `<option value="${v}">${l || t.olang}</option>`).join(''); $('lang').value = st.lang;
   if (document.activeElement !== $('name')) $('name').value = st.name;
   if (document.activeElement !== $('sound')) $('sound').value = st.sound ?? info.map(w => A.kata(w.kana)).filter(Boolean).join(' ');
@@ -215,8 +219,8 @@ function draw() {
   $('yomi').textContent = shown(); $('yomi').hidden = !shown(); fit();
   for (const b of ['again', 'copy', 'save']) $(b).disabled = !any;
   $('rows').innerHTML = st.words.map((w, i) => `<div class="word">${w.segs.map((s, j) => {
-    const o = A.optionsFor(s.read), m = A.mean(s.kanji);
-    return `<div class="row"><b lang="ja">${esc(s.kanji)}</b><div><strong>${m ? m[0] : ''}</strong>${s.read ? `<span lang="ja">${A.kata(s.read)}</span>` : ''}</div><div class="alt">${o.length > 1 ? o.map(k => `<button type="button" data-w="${i}" data-s="${j}" data-k="${k}" aria-pressed="${k === s.kanji}"><i lang="ja">${k}</i>${A.mean(k)[0]}</button>`).join('') : ''}</div></div>`;
+    const o = A.optionsFor(s.read);
+    return `<div class="row"><b lang="ja">${esc(s.kanji)}</b><div><strong>${esc(mean(s.kanji))}</strong>${s.read ? `<span lang="ja">${A.kata(s.read)}</span>` : ''}</div><div class="alt">${o.length > 1 ? o.map(k => `<button type="button" data-w="${i}" data-s="${j}" data-k="${k}" aria-pressed="${k === s.kanji}"><i lang="ja">${k}</i>${esc(mean(k))}</button>`).join('') : ''}</div></div>`;
   }).join('')}</div>`).join('');
   seal?.({ words: st.words.map(w => w.segs.map(s => s.kanji).join('')), font: FONT[st.font], ui: st.ui });
 }
@@ -233,7 +237,8 @@ $('name').addEventListener('input', e => { st.name = e.target.value; st.sound = 
 $('sound').addEventListener('input', e => { st.sound = e.target.value.trim() ? e.target.value : null; st.n = 0; go(); });
 for (const i of ['name', 'sound']) $(i).addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $(i)) $(i).value = i === 'name' ? st.name : st.sound ?? info.map(w => A.kata(w.kana)).filter(Boolean).join(' '); }));
 $('lang').addEventListener('change', e => { st.lang = e.target.value; st.sound = null; st.n = 0; go(); });
-$('ui').addEventListener('click', () => { st.ui = st.ui === 'en' ? 'ja' : 'en'; draw(); });
+$('ui').innerHTML = Object.entries(UINAMES).map(([v, l]) => `<option value="${v}" lang="${v}">${l}</option>`).join('');
+$('ui').addEventListener('change', e => { st.ui = e.target.value; draw(); });
 $('again').addEventListener('click', () => { st.n++; go(); });
 $('try').innerHTML = TRY.map(n => `<button type="button" dir="auto">${n}</button>`).join('');
 $('try').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { Object.assign(st, { name: b.textContent, lang: 'auto', sound: null, n: 0 }); go(); } });
@@ -243,7 +248,7 @@ for (const k of LOOK) $(k).addEventListener('click', e => { const b = e.target.c
 $('rows').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { w, s, k } = b.dataset; st.words[w].segs[s].kanji = k; draw(); document.querySelector(`[data-w="${w}"][data-s="${s}"][data-k="${k}"]`).focus({ preventScroll: true }); });
 const flash = (b, m) => { b.textContent = m; setTimeout(() => b.textContent = t[b.dataset.t], 1500); };
 $('copy').addEventListener('click', async e => {
-  const y = yomi(), m = st.words.flatMap(w => w.segs).map(s => A.mean(s.kanji) ? `${s.kanji}: ${A.mean(s.kanji)[0]}` : '').filter(Boolean).join('\n');
+  const y = yomi(), m = st.words.flatMap(w => w.segs).map(s => mean(s.kanji) ? `${s.kanji}: ${mean(s.kanji)}` : '').filter(Boolean).join('\n');
   try { await navigator.clipboard.writeText(`${text()}${y ? ` (${y})` : ''}\n${m}`.trim()); flash(e.target, t.copied); } catch { flash(e.target, t.nocopy); }
 });
 

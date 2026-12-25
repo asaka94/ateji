@@ -1,10 +1,17 @@
 // node ateji/test.mjs
 import { readFileSync } from 'node:fs'; import { runInThisContext } from 'node:vm';
-for (const f of ['kanji.js', 'engine.js', 'seal.js']) runInThisContext(readFileSync(new URL(f, import.meta.url), 'utf8'), f);
+for (const f of ['kanji.js', 'engine.js', 'lang.js', 'seal.js']) runInThisContext(readFileSync(new URL(f, import.meta.url), 'utf8'), f);
 const { READ, MEAN } = KANJI, A = Ateji; let bad = 0;
 const no = m => { bad++; console.log('NG', m); };
 for (const [r, ks] of Object.entries(READ)) for (const k of ks) if (!MEAN[k]) no(`意味なし ${r}:${k}`);
 const used = new Set(Object.values(READ).flat()); for (const k in MEAN) if (!used.has(k)) no(`未使用 ${k}`);
+// 画面の言語: 英語と同じ項目・同じ個数の選択肢があり、漢字の意味が全部訳されていること
+{
+  const pick = (f, re) => runInThisContext('({' + readFileSync(new URL(f, import.meta.url), 'utf8').match(re)[1] + '})');
+  const base = { UI: pick('index.html', /\n  en: \{([\s\S]*?)\},?\n  ja:/), SEAL: pick('seal-ui.js', /\n  en: \{([\s\S]*?)\},?\n  ja:/) };
+  for (const kind of ['UI', 'SEAL']) for (const [l, t] of Object.entries(LANG[kind])) for (const [k, v] of Object.entries(base[kind])) if (!t[k] || Array.isArray(v) && (t[k].length !== v.length || t[k].some(x => !x))) no(`訳が無い ${kind} ${l}.${k}`);
+  for (const [l, m] of Object.entries(LANG.MEAN)) { for (const k in MEAN) if (!m[k]) no(`意味の訳が無い ${l} ${k}`); for (const k in m) if (!MEAN[k]) no(`余分な訳 ${l} ${k}`); }
+}
 const T = [
  ['Michael','en','マイケル'],['Olivia Smith','en','オリヴィア スミス'],['Brooke','en',null],['Trent','en','トレント'],['Shelby','en',null],['Wade','en','ウェイド'],
  ['Alejandro','es','アレハンドロ'],['Guadalupe','es','グアダルペ'],['Íñigo','es','イニゴ'],['Joaquín','es','ホアキン'],

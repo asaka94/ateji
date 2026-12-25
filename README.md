@@ -9,9 +9,10 @@ Everything runs in the browser: no server, no API key, no build tools.
 
 | ファイル | 役割 |
 |---|---|
-| `index.html` | 画面(英語・日本語) |
+| `index.html` | 画面(英語・日本語の文言を含む) |
 | `engine.js` | 名前 → 読み(カタカナ)→ 漢字 |
 | `kanji.js` | 漢字の表(読み、英語の意味、雰囲気) |
+| `lang.js` | スペイン語・フランス語・ドイツ語・イタリア語の文言と、漢字の意味の訳 |
 | `seal.js` | 印影の配置、輪郭化(SVG)、細線の検査 |
 | `seal-ui.js` | 印影の欄(描画と保存) |
 | `test.mjs` | 試験。`node test.mjs` で実行 |
@@ -23,7 +24,7 @@ Everything runs in the browser: no server, no API key, no build tools.
 ## 直し方
 
 - 名前の読みを足す: `engine.js` の `DICT`(共通)か `LDICT`(言語別)に `つづり=ヨミ` を書く
-- 漢字を足す: `kanji.js` の `READ` に読み、`MEAN` に意味を書く(片方だけだと試験で落ちる)。JIS 第一・第二水準の漢字なら毛筆もそのまま出る
+- 漢字を足す: `kanji.js` の `READ` に読み、`MEAN` に意味を書く、`lang.js` の `MEAN` に4言語の訳を書く(どれかが欠けると試験で落ちる)。JIS 第一・第二水準の漢字なら毛筆もそのまま出る
 
 ## 印影(試作)
 
