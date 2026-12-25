@@ -41,4 +41,10 @@ for (let n = 1; n <= Seal.MAX; n++) for (const round of [true, false]) for (cons
   if (!Seal.svg(a, N, { mm: 18 }).includes('width="18mm" height="18mm" viewBox="0 0 18 18"')) no('寸法');
   if (Seal.thin(a, N, 18, .2).line > .01 || Seal.thin(a, N, 18, 3).line < .9) no('細線の判定');
 }
+// 毛筆の書体に、使う漢字がすべて入っていること
+{
+  const { readFileSync } = await import('node:fs'), css = readFileSync(new URL('./fonts/kouzan.css', import.meta.url), 'utf8'), has = new Set();
+  for (const [, a, b] of css.matchAll(/U\+([0-9a-f]+)(?:-([0-9a-f]+))?/g)) for (let i = parseInt(a, 16); i <= parseInt(b ?? a, 16); i++) has.add(i);
+  for (const k of new Set(Object.values(KANJI.READ).flat())) if (!has.has(k.codePointAt(0))) no(`毛筆に無い字 ${k}`);
+}
 console.log(bad ? `失敗 ${bad}` : '全て合格'); process.exit(bad ? 1 : 0);

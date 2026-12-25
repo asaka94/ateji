@@ -13,9 +13,9 @@
 <meta property="og:image" content="__SITE__/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Shippori+Mincho+B1:wght@800&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="fonts/kouzan.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 <style>
-:root{color-scheme:light dark;--red:#c9241a;--deep:#8f140d;--ink:light-dark(#17110f,#f6efec);--bg:light-dark(#fff,#17110f);--soft:light-dark(#f7e4e1,#2c1e1b);--link:light-dark(#b01c13,#ff9a8c);--k:"Yuji Boku"}
+:root{color-scheme:light dark;--red:#c9241a;--deep:#8f140d;--ink:light-dark(#17110f,#f6efec);--bg:light-dark(#fff,#17110f);--soft:light-dark(#f7e4e1,#2c1e1b);--link:light-dark(#b01c13,#ff9a8c);--k:"Kouzan";--t:-.16em}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -46,7 +46,7 @@ figure{margin:0;display:grid;justify-items:center;gap:32px}
 #slip{position:relative;background:#fff;color:#17110f;width:min(100%,330px);aspect-ratio:5/9;padding:14px;box-shadow:12px 14px 0 var(--deep)}
 #slip>div{border:7px solid #17110f;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:8px 6px 10px}
 #kanji{writing-mode:vertical-rl;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.04;font-family:var(--k),"Noto Serif CJK JP",serif}
-#kanji span{white-space:nowrap}
+#kanji span{white-space:nowrap;letter-spacing:var(--t);translate:0 calc(var(--t)/2)}
 #yomi{text-align:center;font-weight:700;font-size:15px;line-height:1.3;border-top:2px solid #17110f;padding-top:8px}
 .act{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .act button{background:#17110f;color:#fff;border:0;padding:0 16px;font-weight:700}
@@ -155,7 +155,7 @@ const UI = {
     han: 'Your name is already in kanji, so it stays as it is. For a version by sound, type the pronunciation in “How it sounds”.', none: 'Type a name to begin.', bad: 'This writing system isn’t supported yet. Type the pronunciation in “How it sounds”.',
     a1: 'What is ateji?', a2: 'Ateji are kanji used for their sound. Coffee, for example, can be written 珈琲. Names from abroad are normally written in katakana, so a kanji version is a playful extra, and there is never only one right answer.',
     b1: 'Before you make it permanent', b2: 'These are not official names, and a Japanese reader may not guess the sound without the katakana beside it. Some kanji use a shortened reading, as in Japanese given names. Before a tattoo or a carved seal, ask a Japanese speaker to check it.',
-    foot: 'Names are converted in your browser and are not sent anywhere. Fonts are loaded from Google Fonts.' },
+    foot: 'Names are converted in your browser and are not sent anywhere. Brush lettering by Aoyagi Kouzan (Kouzan Mouhitsu Font). Other fonts are loaded from Google Fonts.' },
   ja: { other: 'English', title: 'あなたの名前を漢字に', lead: '母国語の文字のまま名前を入力してください。音に合う漢字を選び、意味の好みで入れ替えられます。',
     name: '名前', lang: '名前の言語', sound: '読み', try: '例で試す', again: '別の案', copy: 'コピー', save: '画像を保存', copied: 'コピーしました', nocopy: 'コピーできません',
     h2: '一字ずつの意味', pick: '同じ音の別の漢字を選ぶと、札の字が変わります。', mood: '雰囲気', font: '書体',
@@ -164,11 +164,11 @@ const UI = {
     han: 'すでに漢字の名前なので、そのまま表示しています。音で当て字にするには「読み」に発音を入れてください。', none: '名前を入力してください。', bad: 'この文字にはまだ対応していません。「読み」に発音を入れてください。',
     a1: '当て字とは', a2: '漢字を意味ではなく音で使う書き方です。珈琲(コーヒー)がその一例です。外国の名前はふつうカタカナで書くので、漢字の名前は遊びの一つで、正解は一つではありません。',
     b1: '彫る前に確認を', b2: '正式な名前ではなく、カタカナが添えられていないと日本人にも読めないことがあります。人名のように読みの一部だけを使う字もあります。入れ墨や印鑑にする前に、日本語のわかる人に確かめてもらってください。',
-    foot: '変換はブラウザの中で行い、名前はどこにも送りません。書体は Google Fonts から読み込みます。' },
+    foot: '変換はブラウザの中で行い、名前はどこにも送りません。毛筆は青柳衡山氏の「衡山毛筆フォント」、ほかの書体は Google Fonts から読み込みます。' },
 };
 const LANGS = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt', 'Português'], ['pl', 'Polski'], ['tr', 'Türkçe'], ['vi', 'Tiếng Việt'], ['id', 'Indonesia / Melayu'], ['other', '']];
 const TRY = ['김민준', 'Наташа', 'محمد', 'प्रिया', 'Chloé', 'Νίκος', 'สมชาย', 'Alejandro'];
-const MOOD = ['', 'n', 's', 'g', 'w'], FONT = ['"Yuji Boku"', '"Shippori Mincho B1"', '"Dela Gothic One"'];
+const MOOD = ['', 'n', 's', 'g', 'w'], FONT = ['"Kouzan"', '"Shippori Mincho B1"', '"Dela Gothic One"'], TIGHT = [0.84, 1, 1]; // TIGHT: 毛筆は字面が小さいので、字送りを詰めて大きく見せる
 const nav = (navigator.language || 'en').slice(0, 2), home = nav === 'ms' ? 'id' : LANGS.some(l => l[0] === nav) ? nav : 'en';
 let st = { ui: nav === 'ja' ? 'ja' : 'en', name: 'Olivia', lang: 'auto', sound: null, mood: '', font: 0, n: 0, words: null, seal: { round: true, white: false, mm: 18, mirror: false, word: -1 } };
 let t, info = [], seal = null;
@@ -194,6 +194,7 @@ function draw() {
   if (document.activeElement !== $('name')) $('name').value = st.name;
   if (document.activeElement !== $('sound')) $('sound').value = st.sound ?? info.map(w => A.kata(w.kana)).filter(Boolean).join(' ');
   document.documentElement.style.setProperty('--k', FONT[st.font]);
+  document.documentElement.style.setProperty('--t', TIGHT[st.font] - 1 + 'em');
   $('mood').innerHTML = t.moods.map((m, i) => `<button type="button" data-m="${i}" aria-pressed="${MOOD[i] === st.mood}">${m}</button>`).join('');
   $('font').innerHTML = t.fonts.map((m, i) => `<button type="button" data-f="${i}" aria-pressed="${i === st.font}">${m}</button>`).join('');
   const any = st.words.length > 0;
@@ -209,7 +210,7 @@ function draw() {
 }
 function fit() {
   const b = $('kanji'), n = Math.max(1, ...st.words.map(w => w.segs.length));
-  b.style.fontSize = Math.min(b.clientHeight / (n * 1.06), b.clientWidth / (Math.max(1, st.words.length) * 1.1)) + 'px';
+  b.style.fontSize = Math.min(b.clientHeight / (n * 1.06 * TIGHT[st.font] + 1 - TIGHT[st.font]), b.clientWidth / (Math.max(1, st.words.length) * 1.1)) + 'px';
 }
 const go = () => { build(); draw(); };
 
@@ -239,9 +240,9 @@ async function picture() {
   g.fillStyle = '#17110f'; g.fillRect(0, 0, 1080, 46); g.fillStyle = '#fff'; g.fillRect(220, 125, 640, 1090);
   g.strokeStyle = '#17110f'; g.lineWidth = 15; g.strokeRect(254, 159, 572, 1022); g.lineWidth = 4; g.beginPath(); g.moveTo(276, 1080); g.lineTo(804, 1080); g.stroke();
   g.fillStyle = '#17110f'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const n = Math.max(...st.words.map(w => w.segs.length)), q = Math.min(880 / (n * 1.06), 530 / (st.words.length * 1.1));
+  const n = Math.max(...st.words.map(w => w.segs.length)), v = 1.06 * TIGHT[st.font], q = Math.min(880 / (n * v + 1 - TIGHT[st.font]), 530 / (st.words.length * 1.1));
   g.font = `${q}px ${ff}`;
-  st.words.forEach((w, i) => { const x = 540 + ((st.words.length - 1) / 2 - i) * q * 1.1, k = w.segs; k.forEach((s, j) => g.fillText(s.kanji, x, 625 + (j - (k.length - 1) / 2) * q * 1.06)); });
+  st.words.forEach((w, i) => { const x = 540 + ((st.words.length - 1) / 2 - i) * q * 1.1, k = w.segs; k.forEach((s, j) => g.fillText(s.kanji, x, 625 + (j - (k.length - 1) / 2) * q * v)); });
   let f = 44; do g.font = `700 ${f--}px ${sans}`; while (f > 14 && g.measureText(y).width > 510); g.fillText(y, 540, 1124);
   return new Promise(r => c.toBlob(r, 'image/png'));
 }

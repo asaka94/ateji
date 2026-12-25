@@ -15,6 +15,7 @@ Everything runs in the browser: no server, no API key, no build tools.
 | `seal.js` | 印影の配置、輪郭化(SVG)、細線の検査 |
 | `seal-ui.js` | 印影の欄(描画と保存) |
 | `test.mjs` | 試験。`node test.mjs` で実行 |
+| `fonts/` | 毛筆の書体(漢字ごとに分割した WOFF2) |
 | `build.sh` | 公開するファイルを `_site/` にまとめる |
 
 手元で見るには `python3 -m http.server` を実行し、<http://localhost:8000> を開きます。
@@ -22,7 +23,7 @@ Everything runs in the browser: no server, no API key, no build tools.
 ## 直し方
 
 - 名前の読みを足す: `engine.js` の `DICT`(共通)か `LDICT`(言語別)に `つづり=ヨミ` を書く
-- 漢字を足す: `kanji.js` の `READ` に読み、`MEAN` に意味を書く(片方だけだと試験で落ちる)
+- 漢字を足す: `kanji.js` の `READ` に読み、`MEAN` に意味を書く(片方だけだと試験で落ちる)。JIS 第一・第二水準の漢字なら毛筆もそのまま出る
 
 ## 印影(試作)
 
@@ -37,4 +38,5 @@ GitHub の Settings → Pages → Source を **GitHub Actions** にすると、`
 
 英語・フランス語などつづりから読みが決まらない言語と、母音を書かないアラビア文字・ヘブライ文字では、辞書に無い名前の読みは推定です。当て字は正式な名前ではありません。
 
-書体は Google Fonts から読み込みます(Yuji Boku、Shippori Mincho B1、Dela Gothic One、Zen Kaku Gothic New)。印影に使う3書体は SIL Open Font License 1.1 です。
+毛筆は[衡山毛筆フォント](https://opentype.jp/kouzanmouhitufont.htm)(揮毫・制作: 青柳衡山、配布: 武蔵システム)を、使う漢字ごとに `fonts/` へ分けたものです。配布元の説明では無料・商用利用可・無保証です。このフォントは本リポジトリの作者の著作物ではありません。
+ほかの書体は Google Fonts から読み込みます(Shippori Mincho B1、Dela Gothic One、Zen Kaku Gothic New)。いずれも SIL Open Font License 1.1 です。
