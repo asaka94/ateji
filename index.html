@@ -51,7 +51,7 @@ figure{margin:0;display:grid;justify-items:center;gap:32px}
 #slip.wide{width:min(100% - 12px,440px);aspect-ratio:5/3}
 #slip.wide #kanji{writing-mode:horizontal-tb}#slip.wide #kanji span{translate:calc(var(--t)/2) 0}
 #slip.plain>div{border-color:transparent}#slip.plain #yomi{border-top-color:transparent}
-#yomi{text-align:center;font-weight:700;font-size:15px;line-height:1.3;border-top:2px solid #17110f;padding-top:8px}
+#yomi{text-align:center;overflow-wrap:anywhere;font-weight:700;font-size:15px;line-height:1.3;border-top:2px solid #17110f;padding-top:8px}
 .act{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .act button{background:#17110f;color:#fff;border:0;padding:0 16px;font-weight:700}
 .act button:hover{background:#3a2a26}
@@ -109,7 +109,7 @@ footer{background:#17110f;color:#fff;padding-block:22px;font-size:14px}
         <div class="try" id="try"></div>
       </form>
       <figure>
-        <div id="slip" lang="ja"><div><div id="kanji" aria-live="polite"></div><div id="yomi"></div></div></div>
+        <div id="slip" lang="ja"><div><div id="kanji" aria-live="polite"></div><div id="yomi" dir="auto"></div></div></div>
         <div class="act"><button class="main" id="again" type="button" data-t="again"></button><button id="copy" type="button" data-t="copy"></button><button id="save" type="button" data-t="save"></button></div>
         <fieldset class="lettering"><legend data-t="font"></legend><div class="seg" id="font"></div></fieldset>
         <div class="looks"><fieldset class="lettering"><legend data-t="wide"></legend><div class="seg" id="wide"></div></fieldset><fieldset class="lettering"><legend data-t="frame"></legend><div class="seg" id="frame"></div></fieldset><fieldset class="lettering"><legend data-t="ruby"></legend><div class="seg" id="ruby"></div></fieldset></div>
@@ -157,7 +157,7 @@ const $ = i => document.getElementById(i), A = Ateji;
 const UI = {
   en: { other: '日本語', title: 'Your name in Japanese kanji', lead: 'Type your name the way you write it at home. Each kanji is chosen for its sound, and you can choose its meaning.',
     name: 'Your name', lang: 'Name’s language', sound: 'How it sounds', try: 'Or try an example', again: 'Another version', copy: 'Copy', save: 'Save picture', copied: 'Copied', nocopy: 'Copy failed',
-    h2: 'What each kanji means', pick: 'Choose another kanji with the same sound to change your name slip.', mood: 'Feeling', font: 'Lettering', wide: 'Direction', wides: ['Vertical', 'Horizontal'], frame: 'Border', frames: ['On', 'Off'], ruby: 'Reading', rubys: ['On', 'Off'],
+    h2: 'What each kanji means', pick: 'Choose another kanji with the same sound to change your name slip.', mood: 'Feeling', font: 'Lettering', wide: 'Direction', wides: ['Vertical', 'Horizontal'], frame: 'Border', frames: ['On', 'Off'], ruby: 'Text below', rubys: ['Reading', 'My name', 'None'],
     moods: ['Any', 'Nature', 'Strength', 'Grace', 'Virtue'], fonts: ['Neat brush', 'Thick brush', 'Flowing brush', 'Ancient brush', 'Pen', 'Antique print', 'Classic print', 'Extra bold'], auto: 'Detect automatically', olang: 'Other (Latin letters)',
     guess: 'This reading is a guess. If it sounds wrong, type it by sound in “How it sounds”, for example “maikeru”.', ok: 'Reading not quite right? Edit “How it sounds” in kana or plain letters.',
     han: 'Your name is already in kanji, so it stays as it is. For a version by sound, type the pronunciation in “How it sounds”.', none: 'Type a name to begin.', bad: 'This writing system isn’t supported yet. Type the pronunciation in “How it sounds”.',
@@ -166,7 +166,7 @@ const UI = {
     foot: 'Names are converted in your browser and are not sent anywhere. Brush fonts: TW-Kai (Ministry of Digital Affairs, Taiwan), Kouzan Gyosho (Aoyagi Kouzan), Aoyagi Reisho Simo (Aoyagi Kouzan, SIMO). Other fonts are loaded from Google Fonts.' },
   ja: { other: 'English', title: 'あなたの名前を漢字に', lead: '母国語の文字のまま名前を入力してください。音に合う漢字を選び、意味の好みで入れ替えられます。',
     name: '名前', lang: '名前の言語', sound: '読み', try: '例で試す', again: '別の案', copy: 'コピー', save: '画像を保存', copied: 'コピーしました', nocopy: 'コピーできません',
-    h2: '一字ずつの意味', pick: '同じ音の別の漢字を選ぶと、札の字が変わります。', mood: '雰囲気', font: '書体', wide: '向き', wides: ['縦', '横'], frame: '枠線', frames: ['あり', 'なし'], ruby: '読み仮名', rubys: ['あり', 'なし'],
+    h2: '一字ずつの意味', pick: '同じ音の別の漢字を選ぶと、札の字が変わります。', mood: '雰囲気', font: '書体', wide: '向き', wides: ['縦', '横'], frame: '枠線', frames: ['あり', 'なし'], ruby: '下の文字', rubys: ['読み仮名', '元の名前', 'なし'],
     moods: ['指定なし', '自然', '力強さ', '優美', '徳'], fonts: ['楷書', '太筆', '行書', '隷書', 'ペン字', '古風', '明朝', '極太'], auto: '自動で判定', olang: 'その他(ラテン文字)',
     guess: 'この読みは推定です。違っていれば「読み」をかなかローマ字で直してください。', ok: '読みが違うときは「読み」をかなかローマ字で直せます。',
     han: 'すでに漢字の名前なので、そのまま表示しています。音で当て字にするには「読み」に発音を入れてください。', none: '名前を入力してください。', bad: 'この文字にはまだ対応していません。「読み」に発音を入れてください。',
@@ -194,8 +194,8 @@ function build() {
 }
 const text = () => st.words.map(w => w.segs.map(s => s.kanji).join('')).join(' ');
 const yomi = () => st.words.map(w => A.kata(w.kana)).filter(Boolean).join('・');
-// 札の見せ方。どれも 0 が初期値(縦、枠線あり、読み仮名あり)
-const LOOK = ['wide', 'frame', 'ruby'], shown = () => st.ruby ? '' : yomi();
+// 札の見せ方。どれも 0 が初期値(縦、枠線あり、下の文字は読み仮名)
+const LOOK = ['wide', 'frame', 'ruby'], shown = () => [yomi(), st.words.length ? st.name.trim().replace(/\s+/g, ' ') : '', ''][st.ruby];
 function draw() {
   t = UI[st.ui]; document.documentElement.lang = st.ui;
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t[e.dataset.t]);
@@ -208,11 +208,11 @@ function draw() {
   $('mood').innerHTML = t.moods.map((m, i) => `<button type="button" data-m="${i}" aria-pressed="${MOOD[i] === st.mood}">${m}</button>`).join('');
   $('font').innerHTML = t.fonts.map((m, i) => `<button type="button" data-f="${i}" aria-pressed="${i === st.font}">${m}</button>`).join('');
   for (const k of LOOK) $(k).innerHTML = t[k + 's'].map((m, i) => `<button type="button" data-v="${i}" aria-pressed="${i === st[k]}">${m}</button>`).join('');
-  $('slip').className = `${st.wide ? 'wide' : ''} ${st.frame ? 'plain' : ''}`; $('yomi').hidden = !shown();
+  $('slip').className = `${st.wide ? 'wide' : ''} ${st.frame ? 'plain' : ''}`;
   const any = st.words.length > 0;
   $('note').textContent = !st.name.trim() && !any ? t.none : !any ? t.bad : st.sound === null && info.some(w => w.script === 'han') ? t.han : st.sound === null && info.some(w => !w.sure) ? t.guess : t.ok;
   $('kanji').innerHTML = st.words.map(w => `<span>${esc(w.segs.map(s => s.kanji).join(''))}</span>`).join('');
-  $('yomi').textContent = yomi() || '\u00a0'; fit();
+  $('yomi').textContent = shown(); $('yomi').hidden = !shown(); fit();
   for (const b of ['again', 'copy', 'save']) $(b).disabled = !any;
   $('rows').innerHTML = st.words.map((w, i) => `<div class="word">${w.segs.map((s, j) => {
     const o = A.optionsFor(s.read), m = A.mean(s.kanji);
