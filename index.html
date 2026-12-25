@@ -182,7 +182,7 @@ const LANGS = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de'
 const TRY = ['Наташа', 'محمد', 'प्रिया', 'Chloé', 'Νίκος', 'สมชาย', 'Alejandro'];
 const MOOD = ['', 'n', 's', 'g', 'w'], FONT = ['"Kaisho"', '"Yuji Boku"', '"Gyosho"', '"Reisho"', '"LXGW WenKai TC"', '"Zen Antique"', '"Shippori Mincho B1"', '"Dela Gothic One"'], TIGHT = [0.92, 0.98, 0.84, 0.9, 1, 1, 1, 1]; // TIGHT: 字面の小さい書体は字送りを詰めて大きく見せる
 const nav = (navigator.language || 'en').slice(0, 2), home = nav === 'ms' ? 'id' : LANGS.some(l => l[0] === nav) ? nav : 'en';
-let st = { ui: 'en', name: 'Olivia', lang: 'auto', sound: null, mood: '', font: 0, wide: 0, frame: 0, ruby: 0, n: 0, words: null, seal: { round: true, white: false, mm: 18, mirror: false, word: -1 } };
+let st = { ui: UI[nav] ? nav : 'en', name: 'Olivia', lang: 'auto', sound: null, mood: '', font: 0, wide: 0, frame: 0, ruby: 0, n: 0, words: null, seal: { round: true, white: false, mm: 18, mirror: false, word: -1 } };
 let t, info = [], seal = null;
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
