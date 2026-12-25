@@ -41,6 +41,15 @@ for (let n = 1; n <= Seal.MAX; n++) for (const round of [true, false]) for (cons
   });
 }
 {
+  // 揺らぐ枠: 外形からはみ出さず、文字の枠にかからず、線が細くなり過ぎないこと
+  for (const round of [true, false]) for (let i = 0; i < 40; i++) {
+    const rough = { amp: 0.017, grain: 0.0026, chips: 7 }, { outer, inner } = Seal.frame({ round }, rough, 'seed' + i);
+    if (JSON.stringify(Seal.frame({ round }, rough, 'seed' + i).outer) !== JSON.stringify(outer)) no('枠が毎回変わる');
+    if ([...outer, ...inner].some(p => p.some(v => !(v >= 0 && v <= 1)))) no(`枠が外形を出る ${round} ${i}`);
+    const depth = round ? ([x, y]) => 0.5 - Math.hypot(x - .5, y - .5) : ([x, y]) => Math.min(x, y, 1 - x, 1 - y);
+    const width = Math.min(...outer.map((p, j) => Math.hypot(p[0] - inner[j][0], p[1] - inner[j][1]))); if (width < 0.0167) no(`枠が細い ${round} ${i} ${width}`); // 12mm で 0.2mm
+    for (const [line, white] of [[inner, false], [outer, true]]) for (let n = 1; n <= Seal.MAX; n++) for (const [x, y, w, h] of Seal.cells(n, { round, white })) if (line.some(([u, v]) => u > x && u < x + w && v > y && v < y + h)) { no(`枠が字にかかる ${round} ${white} ${n}`); break; }
+  }
   const N = 400, a = new Uint8Array(N * N); // 半径 180・穴 120 の輪
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const d = Math.hypot(x + .5 - 200, y + .5 - 200); a[y * N + x] = 255 * Math.max(0, Math.min(1, 180.5 - d)) * Math.max(0, Math.min(1, d - 119.5)); }
   const l = Seal.trace(a, N, N).map(p => Seal.simplify(p, .1)), s = l.reduce((t, p) => t + Seal.area(p), 0), want = Math.PI * (180 ** 2 - 120 ** 2);

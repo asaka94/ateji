@@ -23,6 +23,38 @@ function cells(n, { round, white }) {
   return out;
 }
 
+// 手で彫ったように揺らぐ枠。外側と内側の線を、直径(一辺)を 1 とした点列で返す
+// amp: ゆったりした歪み、grain: 縁のざらつき、chips: 欠けの数。同じ seed なら同じ形になる
+function frame({ round }, { amp, grain, chips }, seed) {
+  let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.codePointAt(0), 16777619);
+  const rnd = () => { h = Math.imul(h ^ h >>> 15, 2246822519) + 0x9e3779b9 | 0; return ((h ^ h >>> 13) >>> 0) / 4294967296; };
+  // 一周して元に戻る揺れ。おおむね -1〜1
+  const wave = (from, to, n) => {
+    const w = Array.from({ length: n }, () => [from + Math.floor(rnd() * (to - from + 1)), rnd() * 2 * Math.PI, 0.5 + rnd()]), sum = w.reduce((s, x) => s + x[2], 0);
+    return u => w.reduce((s, [k, p, a]) => s + a * Math.sin(2 * Math.PI * k * u + p), 0) / sum * 1.3;
+  };
+  const slow = wave(2, 7, 5), own = wave(3, 11, 5), rough = [wave(40, 170, 14), wave(40, 170, 14)];
+  const dents = Array.from({ length: chips }, () => [rnd(), 0.004 + rnd() * 0.008, 0.003 + rnd() * 0.005]);
+  const dent = u => dents.reduce((s, [at, w, d]) => { const x = Math.abs(u - at), y = Math.min(x, 1 - x) / w; return Math.max(s, d * Math.exp(-(y ** 4))); }, 0);
+  const lim = v => Math.max(-1, Math.min(1, v)), corner = Array.from({ length: 4 }, () => 0.03 + rnd() * amp * 3);
+  // 枠の上の位置 u(0〜1)を、外形から inset だけ内側の点にする
+  const at = (u, inset) => {
+    if (round) { const t = 2 * Math.PI * u, r = 0.5 - inset; return [0.5 + r * Math.cos(t), 0.5 + r * Math.sin(t)]; }
+    const side = Math.min(3, Math.floor(u * 4)), v = u * 4 - side, a = 0.5 - inset, r0 = corner[side], r1 = corner[(side + 1) % 4];
+    let x = -a + 2 * a * v, y = -a; // 上の辺で考えて、辺の番号だけ 90 度ずつ回す
+    if (x < -a + r0) y = -a + r0 - Math.sqrt(Math.max(0, r0 ** 2 - (x + a - r0) ** 2)); else if (x > a - r1) y = -a + r1 - Math.sqrt(Math.max(0, r1 ** 2 - (x - a + r1) ** 2));
+    for (let i = 0; i < side; i++) [x, y] = [-y, x];
+    return [0.5 + x, 0.5 + y];
+  };
+  const M = 2400, outer = [], inner = [];
+  for (let i = 0; i < M; i++) {
+    const u = i / M, base = amp * (0.5 + 0.5 * lim(slow(u)));
+    outer.push(at(u, 0.002 + grain + base + grain * lim(rough[0](u)) + dent(u)));
+    inner.push(at(u, 0.04 + base * 0.7 + amp * 0.3 * lim(own(u)) + grain * lim(rough[1](u))));
+  }
+  return { outer, inner };
+}
+
 /* 濃度(0-255)の格子 → 輪郭の点列。マーチングスクエア法で、濃度 128 の位置を補間する */
 const SEG = { 1: ['LT'], 2: ['TR'], 4: ['RB'], 8: ['BL'], 3: ['LR'], 6: ['TB'], 12: ['RL'], 9: ['BT'], 5: ['LT', 'RB'], 10: ['TR', 'BL'], 14: ['TL'], 13: ['RT'], 11: ['BR'], 7: ['LB'] };
 function trace(a, W, H) {
@@ -88,5 +120,5 @@ function thin(a, N, mm, limit) {
   };
   return { line: run(true), gap: run(false) };
 }
-root.Seal = { MAX, columns, cells, trace, simplify, area, svg, thin };
+root.Seal = { MAX, columns, cells, frame, trace, simplify, area, svg, thin };
 })(typeof window === 'undefined' ? globalThis : window);

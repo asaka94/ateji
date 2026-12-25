@@ -23,12 +23,18 @@ function glyph(g, ch, font, [x, y, w, h]) {
   const bw = r - l + 1, bh = b - t + 1; let sx = w / bw, sy = h / bh; sx = Math.min(sx, sy * 1.35); sy = Math.min(sy, sx * 1.35);
   g.drawImage(scratch, l, t, bw, bh, x + (w - bw * sx) / 2, y + (h - bh * sy) / 2, bw * sx, bh * sy);
 }
+// 書体に合わせた枠の揺らぎ。筆は大きくざらつかせ、活字やペンは控えめにする
+const ROUGH = {
+  '"Kaisho"': { amp: 0.011, grain: 0.0008, chips: 2 }, '"Yuji Boku"': { amp: 0.015, grain: 0.0016, chips: 4 }, '"Reisho"': { amp: 0.017, grain: 0.0026, chips: 7 },
+  '"LXGW WenKai TC"': { amp: 0.009, grain: 0.0005, chips: 0 }, '"Zen Antique"': { amp: 0.011, grain: 0.0014, chips: 3 }, '"Shippori Mincho B1"': { amp: 0.008, grain: 0.0007, chips: 1 }, '"Dela Gothic One"': { amp: 0.012, grain: 0.0004, chips: 0 },
+};
 function render(chars, font, o) {
   const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true });
-  const shape = inset => { g.beginPath(); const e = N * inset; if (o.round) g.arc(N / 2, N / 2, N / 2 - e, 0, 7); else g.roundRect(e, e, N - e * 2, N - e * 2, Math.max(0, N * 0.035 - e)); g.fill(); };
-  shape(0.003);
+  const edge = Seal.frame(o, ROUGH[font] ?? ROUGH['"Kaisho"'], chars.join('') + font);
+  const shape = p => { g.beginPath(); p.forEach(([x, y]) => g.lineTo(x * N, y * N)); g.closePath(); g.fill(); };
+  shape(edge.outer);
   g.globalCompositeOperation = 'destination-out';
-  if (!o.white) { shape(0.045); g.globalCompositeOperation = 'source-over'; }
+  if (!o.white) { shape(edge.inner); g.globalCompositeOperation = 'source-over'; }
   Seal.cells(chars.length, o).forEach((r, i) => glyph(g, chars[i], font, r.map(v => v * N)));
   if (o.mirror) { const m = document.createElement('canvas'); m.width = m.height = N; const q = m.getContext('2d', { willReadFrequently: true }); q.translate(N, 0); q.scale(-1, 1); q.drawImage(c, 0, 0); return m; }
   return c;
